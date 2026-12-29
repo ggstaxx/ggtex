@@ -4,6 +4,11 @@
 
 TeX mathematics for [GGUI](https://github.com/ironpark/ggui).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/formulas-dark.png">
+  <img src="docs/formulas-light.png" width="860" alt="Four formulas drawn by ggtex, each above the TeX it was typeset from: a Gaussian integral, Euler's product for the zeta function, the Schrodinger equation, and Cauchy's integral formula beside a determinant.">
+</picture>
+
 </div>
 
 Typeset formulas as KaTeX does and draw them on the canvas. No cgo, no WebView and no library to install.
