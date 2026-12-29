@@ -1,6 +1,6 @@
 <div align="center">
 
-# GGTEX
+# GGTeX
 
 TeX mathematics for [GGUI](https://github.com/ironpark/ggui).
 
