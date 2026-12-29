@@ -1,0 +1,17 @@
+# Nix: what `nix build` links to, and direnv's cache of the flake's shell.
+/result
+/.direnv/
+
+# Secrets
+.env
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# go build inside an example directory drops a binary named after it.
+/examples/viewer/viewer
+
+# What cargo builds the module in.
+/ratex/build/target/
