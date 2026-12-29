@@ -4,6 +4,9 @@ import (
 	"context"
 	"errors"
 	"image/color"
+	"io/fs"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -150,6 +153,39 @@ func TestAClosedEngineRefuses(t *testing.T) {
 		if _, err := e.Typeset(context.Background(), `x`, false); err == nil {
 			t.Errorf("a closed engine laid a formula out")
 		}
+	}
+}
+
+// A cache directory that cannot be used is done without: one that cannot
+// be made, and one whose files are not what was kept there.
+func TestAnUnusableCacheDirIsDoneWithout(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "file")
+	if err := os.WriteFile(file, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	spoiled := t.TempDir()
+	kept := New(Options{CacheDir: spoiled})
+	if err := kept.Warm(); err != nil {
+		t.Fatal(err)
+	}
+	kept.Close()
+	var files int
+	err := filepath.WalkDir(spoiled, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		files++
+		return os.WriteFile(path, []byte("not what was kept"), 0o644)
+	})
+	if err != nil || files == 0 {
+		t.Fatalf("%d files were kept: %v", files, err)
+	}
+	for name, dir := range map[string]string{"under a file": filepath.Join(file, "cache"), "spoiled": spoiled} {
+		e := New(Options{CacheDir: dir})
+		if _, err := e.Typeset(context.Background(), `x`, false); err != nil {
+			t.Errorf("a cache directory %s: %v", name, err)
+		}
+		e.Close()
 	}
 }
 

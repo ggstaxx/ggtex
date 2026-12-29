@@ -63,7 +63,7 @@
             ];
           };
 
-          vendorHash = "sha256-mFNfXWLzygZYviS3pZJ74pNU1Xnv+18TgLBw4oT+mpU=";
+          vendorHash = "sha256-Y79SRazydWJHaVyjVM4Lq5nRW7b84tsza7vk2knDQ90=";
 
           # Every package, with the viewer example, which buildGoModule leaves
           # out of its own list.

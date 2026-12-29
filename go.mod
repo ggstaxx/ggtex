@@ -3,7 +3,7 @@ module github.com/ggstaxx/ggtex
 go 1.27.4
 
 require (
-	github.com/ironpark/ggui v0.41.0
+	github.com/ironpark/ggui v0.42.0
 	github.com/tetratelabs/wazero v1.12.0
 )
 

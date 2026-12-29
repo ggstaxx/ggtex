@@ -45,7 +45,7 @@ const (
 type Options struct {
 	// CacheDir is a directory to keep the compiled engine in, so that only
 	// the first start on a machine compiles it. Empty compiles on every
-	// start.
+	// start, as does a directory that cannot be used.
 	CacheDir string
 	// Timeout bounds how long one formula is laid out for; zero is
 	// DefaultTimeout.
@@ -91,21 +91,42 @@ func New(o Options) *Engine {
 	return e
 }
 
-func compile(cacheDir string) (_ *compiled, err error) {
+// compile compiles the module, keeping what it compiles in cacheDir
+// unless that is empty. A directory that cannot be used, one that cannot
+// be written to or whose files are not what was kept there, is done
+// without: the module is then compiled as with none.
+func compile(cacheDir string) (*compiled, error) {
+	if cacheDir != "" {
+		if c, err := compileKeeping(cacheDir); err == nil {
+			return c, nil
+		}
+	}
+	return compileWith(nil)
+}
+
+// compileKeeping compiles the module with what it compiles kept in dir.
+func compileKeeping(dir string) (*compiled, error) {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, err
+	}
+	cache, err := wazero.NewCompilationCacheWithDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	return compileWith(cache)
+}
+
+// compileWith compiles the module with cache, which it closes with what
+// it makes; nil is no cache.
+func compileWith(cache wazero.CompilationCache) (*compiled, error) {
 	ctx := context.Background()
-	c := &compiled{}
 	// A formula that is not done in time is interrupted where it is.
 	config := wazero.NewRuntimeConfig().WithMemoryLimitPages(maxPages).WithCloseOnContextDone(true)
-	if cacheDir != "" {
-		if err := os.MkdirAll(cacheDir, 0o755); err != nil {
-			return nil, err
-		}
-		if c.cache, err = wazero.NewCompilationCacheWithDir(cacheDir); err != nil {
-			return nil, err
-		}
-		config = config.WithCompilationCache(c.cache)
+	if cache != nil {
+		config = config.WithCompilationCache(cache)
 	}
-	c.runtime = wazero.NewRuntimeWithConfig(ctx, config)
+	c := &compiled{runtime: wazero.NewRuntimeWithConfig(ctx, config), cache: cache}
+	var err error
 	if c.module, err = c.runtime.CompileModule(ctx, module); err != nil {
 		c.close()
 		return nil, err
